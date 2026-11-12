@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>たじまスポーツリンク｜但馬地域のスポーツクラブ・教室検索ポータル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background-color: #f7f9f5;
+      color: #2c3e35;
+    }
+    .nature-gradient {
+      background: linear-gradient(135deg, #2d6a4f 0%, #40916c 55%, #74c69d 100%);
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 25px -5px rgba(45, 106, 79, 0.08), 0 8px 10px -6px rgba(45, 106, 79, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-emerald-100">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-2xl nature-gradient flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          🌿
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-emerald-900 leading-tight">たじまスポーツリンク</h1>
+          <p class="text-[11px] text-emerald-600">但馬の豊かな自然の中でスポーツをはじめよう</p>
+        </div>
+      </div>
+      <button onclick="openPlanModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full shadow-sm transition">
+        掲載希望のクラブ様へ
+      </button>
+    </div>
+  </header>
+
+  <!-- メインビジュアル＆検索エリア -->
+  <section class="nature-gradient text-white py-10 px-4 relative overflow-hidden">
+    <div class="max-w-3xl mx-auto text-center relative z-10">
+      <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full mb-3">
+        豊岡・養父・朝来・香美・新温泉
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-bold mb-3 leading-snug">
+        但馬地域のスポーツクラブ・教室を<br class="sm:hidden">かんたん検索！
+      </h2>
+      <p class="text-sm text-emerald-50 mb-6">
+        お子様の習い事から大人の健康づくりまで、あなたにぴったりのクラブが見つかります。
+      </p>
+
+      <!-- 検索ボックス -->
+      <div class="bg-white p-2 rounded-2xl shadow-lg flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
+        <input
+          type="text"
+          id="searchInput"
+          oninput="filterClubs()"
+          placeholder="種目（例：陸上、サッカー）や地域名を入力..."
+          class="flex-1 px-4 py-3 text-gray-800 text-sm rounded-xl focus:outline-none"
+        />
+        <select
+          id="areaFilter"
+          onchange="filterClubs()"
+          class="px-4 py-3 text-gray-700 text-sm bg-emerald-50/70 rounded-xl focus:outline-none font-medium"
+        >
+          <option value="all">すべての地域</option>
+          <option value="豊岡市">豊岡市</option>
+          <option value="養父市">養父市</option>
+          <option value="朝来市">朝来市</option>
+          <option value="香美町">香美町</option>
+          <option value="新温泉町">新温泉町</option>
+        </select>
+      </div>
+
+      <!-- クイックタグ -->
+      <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs">
+        <span class="text-emerald-100 py-1">人気の検索:</span>
+        <button onclick="quickSearch('陸上')" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full transition">#陸上</button>
+        <button onclick="quickSearch('サッカー')" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full transition">#サッカー</button>
+        <button onclick="quickSearch('水泳')" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full transition">#水泳</button>
+        <button onclick="quickSearch('小学生')" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full transition">#小学生</button>
+        <button onclick="quickSearch('')" class="bg-emerald-900/40 hover:bg-emerald-900/60 px-3 py-1 rounded-full transition">すべて表示</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- クラブ一覧エリア -->
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+        <span class="w-2 h-6 bg-emerald-600 rounded-full inline-block"></span>
+        登録クラブ一覧
+      </h3>
+      <span id="resultCount" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+        0件ヒット
+      </span>
+    </div>
+
+    <!-- カードグリッド -->
+    <div id="clubList" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- JavaScriptでここにカードが生成されます -->
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-emerald-950 text-emerald-200 py-8 px-4 text-center text-xs mt-12">
+    <p class="font-bold text-white text-sm mb-1">たじまスポーツリンク</p>
+    <p class="mb-4 text-emerald-400">但馬地域のスポーツ振興・クラブ運営サポートポータル</p>
+    <button onclick="openPlanModal()" class="underline text-amber-300 hover:text-amber-200 mb-4 inline-block">
+      スポーツクラブ・教室の新規掲載お申し込みはこちら
+    </button>
+    <p class="text-[11px] text-emerald-600">&copy; 2026 Tajima Sports Link. All Rights Reserved.</p>
+  </footer>
+
+  <!-- 個別詳細モーダル -->
+  <div id="detailModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
+      <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+        ✕
+      </button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- 掲載募集・料金プランモーダル -->
+  <div id="planModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
+      <button onclick="closePlanModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+        ✕
+      </button>
+      <div class="text-center mb-6">
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">クラブ運営者様向け</span>
+        <h3 class="text-xl font-bold text-emerald-950 mt-2">掲載料金プランのご案内</h3>
+        <p class="text-xs text-gray-600 mt-1">但馬地域の保護者・スポーツ愛好家へ貴クラブの魅力を届けませんか？</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <!-- フリー -->
+        <div class="border border-gray-200 rounded-2xl p-4 flex flex-col">
+          <div class="text-sm font-bold text-gray-700">フリープラン</div>
+          <div class="text-2xl font-bold text-gray-900 my-2">0<span class="text-xs font-normal">円/月</span></div>
+          <ul class="text-xs text-gray-600 space-y-2 flex-1 mb-4">
+            <li>✓ クラブ名・種目の掲載</li>
+            <li>✓ 活動地域の表示</li>
+            <li>✓ 基本連絡先の掲載</li>
+          </ul>
+          <span class="text-center text-xs bg-gray-100 text-gray-600 py-2 rounded-xl font-bold">まずはお試し</span>
+        </div>
+
+        <!-- スタンダード -->
+        <div class="border-2 border-emerald-500 rounded-2xl p-4 flex flex-col bg-emerald-50/30 relative">
+          <span class="absolute -top-3 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">人気</span>
+          <div class="text-sm font-bold text-emerald-900">スタンダード</div>
+          <div class="text-2xl font-bold text-emerald-700 my-2">1,500<span class="text-xs font-normal">円/月</span></div>
+          <ul class="text-xs text-gray-700 space-y-2 flex-1 mb-4">
+            <li>✓ フリープランの全機能</li>
+            <li>✓ <strong>検索一覧での優先表示</strong></li>
+            <li>✓ 練習日時・月謝・対象詳細</li>
+            <li>✓ 体験申込・問い合わせ導線</li>
+          </ul>
+          <span class="text-center text-xs bg-emerald-600 text-white py-2 rounded-xl font-bold">集客におすすめ</span>
+        </div>
+
+        <!-- プレミアム -->
+        <div class="border-2 border-amber-400 rounded-2xl p-4 flex flex-col bg-amber-50/30">
+          <div class="text-sm font-bold text-amber-900">プレミアム</div>
+          <div class="text-2xl font-bold text-amber-600 my-2">3,000<span class="text-xs font-normal">円/月</span></div>
+          <ul class="text-xs text-gray-700 space-y-2 flex-1 mb-4">
+            <li>✓ スタンダードの全機能</li>
+            <li>✓ <strong>最上部「おすすめ」枠掲載</strong></li>
+            <li>✓ SNS・公式LINEリンク設置</li>
+            <li>✓ イベント・体験会の随時告知</li>
+          </ul>
+          <span class="text-center text-xs bg-amber-500 text-white py-2 rounded-xl font-bold">最大限のPR</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-2xl text-xs text-gray-600 space-y-1.5">
+        <p class="font-bold text-gray-800">📌 お申し込み〜掲載までの流れ</p>
+        <p>1. 掲載申込フォームよりクラブ情報をお送りください。</p>
+        <p>2. 有料プランをご希望の場合、Squareより月額決済のご案内メールをお送りします。</p>
+        <p>3. 決済確認後、最短当日〜2営業日以内にサイトへ公開いたします。</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // サンプルデータ（ここに追加していくことでクラブが増えます）
+    const clubsData = [
+      {
+        id: 1,
+        name: "但馬アスリートクラブ（TAC）",
+        sport: "陸上競技",
+        area: "養父市",
+        target: "小学生・中学生・一般",
+        plan: "premium", // premium, standard, free
+        catchcopy: "走る楽しさから本格競技まで！一人ひとりの成長に寄り添う陸上クラブ",
+        schedule: "毎週水曜・土曜（養父市内陸上競技場ほか）",
+        fee: "月額 3,000円〜（コースにより異なります）",
+        description: "初心者のお子様から全国大会を目指す選手まで、基礎的な体の動かし方・走りのフォームを楽しく丁寧に指導します。無料体験も随時受付中！",
+        sns: "Instagram / 公式LINE あり",
+        contact: "体験申込フォームより受付中"
+      },
+      {
+        id: 2,
+        name: "豊岡グリーンキッズサッカー",
+        sport: "サッカー",
+        area: "豊岡市",
+        target: "幼児・小学生",
+        plan: "standard",
+        catchcopy: "仲間と声をかけ合い、笑顔でボールを追いかける地域密着クラブ",
+        schedule: "毎週土曜 9:00〜11:30",
+        fee: "月額 2,500円",
+        description: "運動が苦手なお子様でも大歓迎！ボール遊びからスタートし、チームワークと礼儀を大切に活動しています。",
+        sns: "",
+        contact: "メールにてお問い合わせください"
+      },
+      {
+        id: 3,
+        name: "朝来マウンテンバドミントン",
+        sport: "バドミントン",
+        area: "朝来市",
+        target: "小学生・中学生",
+        plan: "free",
+        catchcopy: "基礎打ちから試合形式まで楽しく練習しています",
+        schedule: "毎週火曜・金曜 夜",
+        fee: "お問い合わせください",
+        description: "朝来市内の体育館で活動しているジュニアクラブです。",
+        sns: "",
+        contact: "体育館へ直接お越しください"
+      },
+      {
+        id: 4,
+        name: "香美シーサイドスイミング",
+        sport: "水泳",
+        area: "香美町",
+        target: "幼児・小学生・大人",
+        plan: "standard",
+        catchcopy: "水慣れから4泳法マスターまで段階別指導",
+        schedule: "火曜〜土曜（クラス別）",
+        fee: "月額 4,500円〜",
+        description: "水への恐怖心をなくすところから丁寧にサポート。体力づくりにも最適です。",
+        sns: "",
+        contact: "お電話にて受付"
+      }
+    ];
+
+    // プランの優先順位でソート（premium > standard > free）
+    const planOrder = { premium: 1, standard: 2, free: 3 };
+
+    function renderClubs(clubs) {
+      const listEl = document.getElementById("clubList");
+      const countEl = document.getElementById("resultCount");
+      listEl.innerHTML = "";
+      countEl.textContent = `${clubs.length}件ヒット`;
+
+      if (clubs.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-emerald-100">
+            <p class="text-gray-500 font-bold mb-1">条件に一致するクラブが見つかりませんでした</p>
+            <p class="text-xs text-gray-400">別のキーワードや地域で検索してみてください</p>
+          </div>
+        `;
+        return;
+      }
+
+      // プラン順に並び替え
+      const sorted = [...clubs].sort((a, b) => planOrder[a.plan] - planOrder[b.plan]);
+
+      sorted.forEach(club => {
+        const isPremium = club.plan === "premium";
+        const isStandard = club.plan === "standard";
+
+        let badgeHtml = "";
+        let cardBorder = "border-emerald-100";
+
+        if (isPremium) {
+          badgeHtml = `<span class="bg-amber-400 text-amber-950 text-[11px] font-bold px-2.5 py-0.5 rounded-full">★ おすすめ</span>`;
+          cardBorder = "border-2 border-amber-300 bg-amber-50/20";
+        } else if (isStandard) {
+          badgeHtml = `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">詳細掲載</span>`;
+          cardBorder = "border-emerald-300";
+        }
+
+        const card = document.createElement("div");
+        card.className = `bg-white rounded-3xl p-5 soft-shadow border ${cardBorder} flex flex-col justify-between hover:translate-y-[-2px] transition cursor-pointer`;
+        card.onclick = () => openDetailModal(club);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg">${club.sport}</span>
+                <span class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-0.5 rounded-lg">📍 ${club.area}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <h4 class="text-lg font-bold text-emerald-950 mb-1">${club.name}</h4>
+            <p class="text-xs text-emerald-700 font-medium mb-3">${club.catchcopy}</p>
+            <div class="text-xs text-gray-600 space-y-1 bg-gray-50 p-3 rounded-2xl">
+              <p><span class="font-bold text-gray-700">対象：</span>${club.target}</p>
+              ${club.plan !== "free" ? `<p><span class="font-bold text-gray-700">活動日：</span>${club.schedule}</p>` : ""}
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-emerald-700">
+            <span>詳細を見る</span>
+            <span>→</span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function filterClubs() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      const area = document.getElementById("areaFilter").value;
+
+      const filtered = clubsData.filter(club => {
+        const matchArea = area === "all" || club.area === area;
+        const matchKeyword =
+          !keyword ||
+          club.name.toLowerCase().includes(keyword) ||
+          club.sport.toLowerCase().includes(keyword) ||
+          club.area.toLowerCase().includes(keyword) ||
+          club.target.toLowerCase().includes(keyword) ||
+          club.catchcopy.toLowerCase().includes(keyword);
+        return matchArea && matchKeyword;
+      });
+
+      renderClubs(filtered);
+    }
+
+    function quickSearch(word) {
+      document.getElementById("searchInput").value = word;
+      filterClubs();
+    }
+
+    function openDetailModal(club) {
+      const content = document.getElementById("detailContent");
+      const isPaid = club.plan !== "free";
+      const isPremium = club.plan === "premium";
+
+      content.innerHTML = `
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">${club.sport}</span>
+          <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">📍 ${club.area}</span>
+          ${isPremium ? `<span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-1 rounded-full">★ おすすめクラブ</span>` : ""}
+        </div>
+        <h3 class="text-xl font-bold text-emerald-950 mb-2">${club.name}</h3>
+        <p class="text-sm font-bold text-emerald-700 mb-4">${club.catchcopy}</p>
+        
+        <p class="text-sm text-gray-700 leading-relaxed mb-5 bg-emerald-50/50 p-4 rounded-2xl">
+          ${club.description}
+        </p>
+
+        <div class="space-y-2.5 text-sm border-t border-gray-100 pt-4">
+          <div class="flex justify-between py-1 border-b border-gray-50">
+            <span class="font-bold text-gray-500">対象年齢</span>
+            <span class="font-bold text-gray-800">${club.target}</span>
+          </div>
+          ${isPaid ? `
+            <div class="flex justify-between py-1 border-b border-gray-50">
+              <span class="font-bold text-gray-500">活動日時・場所</span>
+              <span class="font-bold text-gray-800 text-right">${club.schedule}</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-gray-50">
+              <span class="font-bold text-gray-500">月謝・会費目安</span>
+              <span class="font-bold text-gray-800">${club.fee}</span>
+            </div>
+          ` : `
+            <div class="bg-gray-50 p-3 rounded-xl text-xs text-gray-500 text-center">
+              ※ 詳細な活動日時や月謝はクラブへ直接お問い合わせください
+            </div>
+          `}
+          ${isPremium && club.sns ? `
+            <div class="flex justify-between py-1 border-b border-gray-50">
+              <span class="font-bold text-gray-500">SNS・公式リンク</span>
+              <span class="font-bold text-emerald-600">${club.sns}</span>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="mt-6">
+          ${isPaid ? `
+            <button onclick="alert('ここに体験申込フォームや連絡先リンクを設定します！')" class="w-full nature-gradient text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition">
+              体験参加・お問い合わせをする
+            </button>
+          ` : `
+            <div class="text-center text-xs text-gray-500 bg-gray-100 py-3 rounded-2xl">
+              連絡方法：${club.contact}
+            </div>
+          `}
+        </div>
+      `;
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openPlanModal() {
+      const modal = document.getElementById("planModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePlanModal() {
+      const modal = document.getElementById("planModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // 初期表示
+    renderClubs(clubsData);
+  </script>
+</body>
+</html>
