@@ -160,7 +160,7 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
   .footer-inner{display:block}
   .footer-links{margin-top:15px}
 }
-</style>
+.club-logo{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:10px;margin-bottom:14px}.detail-logo{display:block;width:min(420px,100%);max-height:160px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:12px;margin:0 0 14px}.club-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.club-photo{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e2e9ef;background:#fff}</style> </style>
 </head>
 <body>
 
@@ -315,7 +315,7 @@ const notice = document.getElementById('searchNotice');
 const clubList = document.getElementById('clubList');
 let allClubs = [];
 
-function esc(v){return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function feeText(v){ if(v===null||v===undefined||v==='') return ''; const s=String(v).trim(); if(s.includes('円')) return s; const n=Number(s.replace(/,/g,'')); return Number.isNaN(n) ? s : n.toLocaleString('ja-JP')+'円'; } function logoHtml(c, cls){ return c.logo_url ? '<img class="'+cls+'" src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+' ロゴ" loading="lazy">' : ''; } function photosHtml(c, media){ const hidden=c.hidden_fields||[]; if(hidden.includes('写真')||hidden.includes('掲載写真')) return ''; const photos=(media||[]).filter(m=>m.kind==='photo' && /^https?:\/\//.test(m.storage_path||'')); if(!photos.length) return ''; return '<h4>写真</h4><div class="club-photos">'+photos.map(m=>'<img class="club-photo" src="'+esc(m.storage_path)+'" alt="'+esc(c.name)+' 写真" loading="lazy">').join('')+'</div>'; } function esc(v){return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function renderClubs(clubs){
   if(!clubs.length){
@@ -323,7 +323,7 @@ function renderClubs(clubs){
     return;
   }
   clubList.innerHTML = '<div class="club-grid">' + clubs.map(c => `
-    <article class="club-card" data-club-id="${esc(c.id)}" role="button" tabindex="0">
+    <article class="club-card" data-club-id="${esc(c.id)}" role="button" tabindex="0">${logoHtml(c,'club-logo')}
       <h3>${esc(c.name)}</h3>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.target_ages && c.target_ages.length ? `<p class="club-meta">対象：${esc(c.target_ages.join('・'))}</p>` : ''}
@@ -346,12 +346,12 @@ async function showDetail(id){
     });
     if(res.ok) schedules = await res.json();
   }catch(e){ console.error(e); }
-  const rows = [
-    ['競技', (c.sports||[]).join('・')],
+  let media = []; try{ const mres = await fetch(`${SUPABASE_URL}/rest/v1/club_media?select=*&club_id=eq.${id}&kind=eq.photo&order=sort_order.asc`, {headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}}); if(mres.ok) media = await mres.json(); }catch(e){ console.error(e); }   const rows = [
+    const rows = [ ['競技', (c.sports||[]).join('・')],
     ['地域', (c.areas||[]).join('・')],
     ['対象', (c.target_ages||[]).join('・')],
     ['月会費', c.monthly_fee],
-    ['入会金・年会費', c.admission_fee],
+    ['入会金', feeText(c.admission_fee)], ['年会費', feeText(c.annual_fee)],
     ['体験・見学', c.trial_available ? '可' : c.trial_note],
     ['問い合わせ', c.contact],
     ['ホームページ', c.website],
@@ -359,17 +359,17 @@ async function showDetail(id){
     ['指導者', c.coaches],
     ['実績', c.achievements],
     ['持ち物・服装', c.belongings],
-  ].filter(r => r[1] && !(c.hidden_fields||[]).includes(r[0]));
+  ].filter(r => r[1] !== null && r[1] !== undefined && r[1] !== '' && !(c.hidden_fields||[]).includes(r[0]) && !((r[0]==='入会金'||r[0]==='年会費') && (c.hidden_fields||[]).includes('入会金・年会費')));
   const schedHtml = schedules.length
     ? '<h4>練習スケジュール</h4><table class="detail-table">' + schedules.map(sc =>
         `<tr><th>${WEEKDAYS[sc.weekday]}曜日</th><td>${esc((sc.start_time||'').slice(0,5))}${sc.end_time ? '〜'+esc(sc.end_time.slice(0,5)) : ''} ${esc(sc.place||'')} ${esc(sc.note||'')}</td></tr>`).join('') + '</table>'
     : '';
   document.getElementById('detailContent').innerHTML = `
-    <div class="detail-box">
+    <div class="detail-box">${logoHtml(c,'detail-logo')}
       <h3>${esc(c.name)}</h3>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
-      <table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${(r[0]==='ホームページ' || r[0]==='SNS') ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
+      ${photosHtml(c,media)}<table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${(r[0]==='ホームページ' || r[0]==='SNS') ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
       ${c.trial_url && !(c.hidden_fields||[]).includes('体験申込') ? `<p style="margin-top:20px"><a class="button" href="${esc(c.trial_url)}" target="_blank" rel="noopener">体験申込フォームへ</a></p>` : ''}
       ${schedHtml}
     </div>`;
