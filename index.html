@@ -352,7 +352,7 @@ async function showDetail(id){
     ['対象', (c.target_ages||[]).join('・')],
     ['月会費', c.monthly_fee],
     ['入会金・年会費', c.admission_fee],
-    ['体験・見学', c.trial_available ? ('可' + (c.trial_note ? '（' + c.trial_note + '）' : '')) : c.trial_note],
+    ['体験・見学', c.trial_available ? '可' : c.trial_note],
     ['問い合わせ', c.contact],
     ['ホームページ', c.website],
     ['SNS', c.sns],
@@ -370,6 +370,7 @@ async function showDetail(id){
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
       <table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${(r[0]==='ホームページ' || r[0]==='SNS') ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
+      ${c.trial_url ? `<p style="margin-top:20px"><a class="button" href="${esc(c.trial_url)}" target="_blank" rel="noopener">体験申込フォームへ</a></p>` : ''}
       ${schedHtml}
     </div>`;
   document.getElementById('clubs').style.display = 'none';
