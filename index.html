@@ -351,9 +351,14 @@ async function showDetail(id){
     ['地域', (c.areas||[]).join('・')],
     ['対象', (c.target_ages||[]).join('・')],
     ['月会費', c.monthly_fee],
-    ['体験・見学', c.trial_available ? '可' : ''],
+    ['入会金・年会費', c.admission_fee],
+    ['体験・見学', c.trial_available ? ('可' + (c.trial_note ? '（' + c.trial_note + '）' : '')) : c.trial_note],
     ['問い合わせ', c.contact],
     ['ホームページ', c.website],
+    ['SNS', c.sns],
+    ['指導者', c.coaches],
+    ['実績', c.achievements],
+    ['持ち物・服装', c.belongings],
   ].filter(r => r[1]);
   const schedHtml = schedules.length
     ? '<h4>練習スケジュール</h4><table class="detail-table">' + schedules.map(sc =>
@@ -364,7 +369,7 @@ async function showDetail(id){
       <h3>${esc(c.name)}</h3>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
-      <table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[0]==='ホームページ' ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
+      <table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${(r[0]==='ホームページ' || r[0]==='SNS') ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
       ${schedHtml}
     </div>`;
   document.getElementById('clubs').style.display = 'none';
