@@ -160,7 +160,8 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
   .footer-inner{display:block}
   .footer-links{margin-top:15px}
 }
-.club-card .club-logo{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:10px;margin-bottom:14px}.detail-box .detail-logo{display:block;height:auto;width:min(420px,100%);max-height:160px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:12px;margin:0 0 14px}.club-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.club-photo{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e2e9ef;background:#fff}</style>
+.club-card .club-logo{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:10px;margin-bottom:14px}.detail-box .detail-logo{display:block;height:auto;width:min(420px,100%);max-height:160px;object-fit:contain;background:#fff;border:1px solid #e2e9ef;border-radius:12px;padding:12px;margin:0 0 14px}.club-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.club-photo{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e2e9ef;background:#fff}.club-name-row{display:flex;align-items:center;gap:12px;min-width:0}.club-name-row h3{margin:0;min-width:0;overflow-wrap:anywhere}.club-logo-small{height:40px;width:auto;max-width:132px;object-fit:contain;background:#fff;border:1px solid #e3ebf2;border-radius:8px;padding:4px;flex:0 1 auto}.detail-name-row{margin-bottom:14px}.detail-name-row .club-logo-small{height:48px;max-width:160px}.club-visual{width:calc(100% + 44px);height:180px;margin:-22px -22px 16px;object-fit:cover;display:block;background:#dcebf7;border-radius:16px 16px 0 0}.club-visual-placeholder{display:flex;align-items:center;justify-content:center;color:#24618a;font-weight:800;font-size:22px;background:linear-gradient(135deg,#dcebf7,#fff3d6)}.contact-form-button{display:inline-block;background:#1769aa;color:#fff!important;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px}@media(max-width:560px){.club-logo-small{height:34px;max-width:108px}.detail-name-row .club-logo-small{height:40px;max-width:128px}}
+</style>
 </head>
 <body>
 
@@ -183,7 +184,7 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
 <section class="hero">
   <div class="container hero-content">
     <p class="eyebrow">TAJIMA SPORTS LINK</p>
-    <h1>但馬のスポーツと、<span>人</span>をつなぐ。</h1>
+    <h1>但馬のスポーツと、<br><span>人</span>をつなぐ。</h1>
     <p class="lead">
       あなたにぴったりのスポーツクラブを見つけよう。<br>
       但馬地域のスポーツクラブ・教室の情報をひとつに。
@@ -317,20 +318,21 @@ let allClubs = [];
 
 function feeText(v){ if(v===null||v===undefined||v==='') return ''; const s=String(v).trim(); if(s.includes('円')) return s; const n=Number(s.replace(/,/g,'')); return Number.isNaN(n) ? s : n.toLocaleString('ja-JP')+'円'; } function logoHtml(c, cls){ return c.logo_url ? '<img class="'+cls+'" src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+' ロゴ" loading="lazy">' : ''; } function photosHtml(c, media){ const hidden=c.hidden_fields||[]; if(hidden.includes('写真')||hidden.includes('掲載写真')) return ''; const photos=(media||[]).filter(m=>m.kind==='photo' && /^https?:\/\//.test(m.storage_path||'')); if(!photos.length) return ''; return '<h4>写真</h4><div class="club-photos">'+photos.map(m=>'<img class="club-photo" src="'+esc(m.storage_path)+'" alt="'+esc(c.name)+' 写真" loading="lazy">').join('')+'</div>'; } function esc(v){return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+function cardVisualHtml(c){ if(c.card_photo_url && !(c.hidden_fields||[]).includes('写真')) return `<img class="club-visual" src="${esc(c.card_photo_url)}" alt="${esc(c.name)}の写真" loading="lazy">`; return `<div class="club-visual club-visual-placeholder">${esc((c.sports||[])[0] || 'スポーツ')}</div>`; }
 function renderClubs(clubs){
   if(!clubs.length){
     clubList.innerHTML = '<div class="club-empty"><div class="empty-icon">⚽ 🏀 🏃</div><strong>条件に合うクラブはまだありません</strong><p>現在、掲載するクラブ情報を募集しています。<br>あなたのクラブも「但馬スポーツリンク」に掲載しませんか？</p></div>';
     return;
   }
   clubList.innerHTML = '<div class="club-grid">' + clubs.map(c => `
-    <article class="club-card" data-club-id="${esc(c.id)}" role="button" tabindex="0">${logoHtml(c,'club-logo')}
-      <h3>${esc(c.name)}</h3>
+    <article class="club-card" data-club-id="${esc(c.id)}" role="button" tabindex="0">${cardVisualHtml(c)}<div class="club-name-row">${logoHtml(c,'club-logo-small')}
+      <h3>${esc(c.name)}</h3></div>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.target_ages && c.target_ages.length ? `<p class="club-meta">対象：${esc(c.target_ages.join('・'))}</p>` : ''}
       ${c.monthly_fee ? `<p class="club-meta">月会費：${esc(c.monthly_fee)}</p>` : ''}
       ${c.trial_available ? '<p class="club-meta">体験・見学：可</p>' : ''}
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
-      ${c.contact ? `<p class="club-meta">問い合わせ：${esc(c.contact)}</p>` : ''}
+      ${c.contact_form_url ? '<p class="club-meta">問い合わせ：フォーム</p>' : (c.contact ? `<p class="club-meta">問い合わせ：${esc(c.contact)}</p>` : '')}
       <p class="club-more">詳しく見る →</p>
     </article>`).join('') + '</div>';
 }
@@ -353,7 +355,7 @@ async function showDetail(id){
     ['月会費', c.monthly_fee],
     ['入会金', feeText(c.admission_fee)], ['年会費', feeText(c.annual_fee)],
     ['体験・見学', c.trial_available ? '可' : c.trial_note],
-    ['問い合わせ', c.contact],
+    ['問い合わせ', c.contact_form_url ? '' : c.contact],
     ['ホームページ', c.website],
     ['SNS', c.sns],
     ['指導者', c.coaches],
@@ -365,12 +367,12 @@ async function showDetail(id){
         `<tr><th>${WEEKDAYS[sc.weekday]}曜日</th><td>${esc((sc.start_time||'').slice(0,5))}${sc.end_time ? '〜'+esc(sc.end_time.slice(0,5)) : ''} ${esc(sc.place||'')} ${esc(sc.note||'')}</td></tr>`).join('') + '</table>'
     : '';
   document.getElementById('detailContent').innerHTML = `
-    <div class="detail-box">${logoHtml(c,'detail-logo')}
-      <h3>${esc(c.name)}</h3>
+    <div class="detail-box"><div class="club-name-row detail-name-row">${logoHtml(c,'club-logo-small')}
+      <h3>${esc(c.name)}</h3></div>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
       ${photosHtml(c,media)}<table class="detail-table">${rows.map(r=>`<tr><th>${r[0]}</th><td>${(r[0]==='ホームページ' || r[0]==='SNS') ? `<a href="${esc(r[1])}" target="_blank" rel="noopener" style="color:#24618a;font-weight:700">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('')}</table>
-      ${c.trial_url && !(c.hidden_fields||[]).includes('体験申込') ? `<p style="margin-top:20px"><a class="button" href="${esc(c.trial_url)}" target="_blank" rel="noopener">体験申込フォームへ</a></p>` : ''}
+      ${c.contact_form_url ? `<p style="margin-top:20px"><a class="contact-form-button" href="${esc(c.contact_form_url)}" target="_blank" rel="noopener">問い合わせフォームへ</a></p>` : ''}${c.trial_url && !(c.hidden_fields||[]).includes('体験申込') ? `<p style="margin-top:20px"><a class="button" href="${esc(c.trial_url)}" target="_blank" rel="noopener">体験申込フォームへ</a></p>` : ''}
       ${schedHtml}
     </div>`;
   document.getElementById('clubs').style.display = 'none';
@@ -412,7 +414,7 @@ async function loadClubs(){
       headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}
     });
     if(!res.ok) throw new Error(res.status);
-    allClubs = await res.json();
+    allClubs = await res.json(); try{ const mediaRes = await fetch(`${SUPABASE_URL}/rest/v1/club_media?select=club_id,storage_path,kind,sort_order&kind=eq.photo&order=sort_order.asc`, {headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}}); if(mediaRes.ok){ const media = await mediaRes.json(); const firstPhoto = {}; media.forEach(m => { if(m.storage_path && !firstPhoto[m.club_id]) firstPhoto[m.club_id] = m.storage_path; }); allClubs = allClubs.map(c => ({...c, card_photo_url: firstPhoto[c.id] || ''})); } }catch(e){ console.error(e); }
     renderClubs(allClubs);
     const m = location.hash.match(/^#club\/(.+)$/);
     if(m) showDetail(m[1]);
