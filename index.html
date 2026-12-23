@@ -26,12 +26,14 @@ a{text-decoration:none;color:inherit}
 button,input,select{font:inherit}
 .container{width:min(1120px,calc(100% - 40px));margin:auto}
 header{
-  height:76px;background:white;display:flex;align-items:center;
+  height:88px;background:white;display:flex;align-items:center;
   position:sticky;top:0;z-index:10;border-bottom:1px solid #e2e9ef
 }
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--navy);text-decoration:none}
-.logo{height:52px;width:auto;max-width:160px;object-fit:contain;display:block;flex:none}  
+.logo{height:46px;width:auto;max-width:160px;object-fit:contain;display:block;flex:none}  
+  .footer-brand{display:flex;align-items:center;gap:10px}
+  .footer-logo{height:48px;width:auto;object-fit:contain;display:block;flex:none;background:white;border-radius:10px;padding:4px}
 nav{display:flex;align-items:center;gap:25px;font-size:14px;font-weight:700}
 nav a:hover{color:#24618a}
 .nav-button{background:var(--navy);color:white;padding:10px 16px;border-radius:30px}
@@ -291,7 +293,10 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
 <footer>
   <div class="container">
     <div class="footer-inner">
-      <div class="footer-brand">🏆 但馬スポーツリンク</div>
+      <div class="footer-brand"><img
+                                  class="footer-logo"
+                                  src="assets/tajima-sports-link-logo.png"
+                                  alt="但馬スポーツリンク">但馬スポーツリンク</div>
       <div class="footer-links">
         <a href="#sports">競技から探す</a>
         <a href="#areas">地域から探す</a>
