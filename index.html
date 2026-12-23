@@ -40,7 +40,7 @@ nav a:hover{color:#24618a}
   background:linear-gradient(105deg,rgba(7,35,59,.94),rgba(15,62,94,.76)),
   url("https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=2000&q=85") center/cover
 }
-.hero-content{max-width:850px}
+.hero-content{max-width:980px}
 .eyebrow{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.15em}
 h1{font-size:clamp(34px,5vw,58px);line-height:1.3;margin:12px 0 18px}
 h1 span{color:var(--gold)}
@@ -50,7 +50,7 @@ h1 span{color:var(--gold)}
   border-radius:17px;box-shadow:0 18px 45px #0003
 }
 .search-title{font-weight:800;margin:0 0 13px}
-.search-row{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px}
+.search-row{display:grid;grid-template-columns:1.4fr .9fr .9fr .9fr auto;gap:10px}
 .field{width:100%;min-width:0;padding:13px;border:1px solid #dce4eb;border-radius:9px;background:#f8fafc}
 .search-button,.button{
   border:0;border-radius:9px;background:var(--gold);color:var(--dark);
@@ -72,6 +72,7 @@ h2{font-size:clamp(24px,3vw,32px);color:var(--dark);margin:0}
 .sport-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px #10304819}
 .sport-icon{display:block;font-size:32px;margin-bottom:8px}
 .sport-name{font-size:13px;font-weight:800}
+.sports-empty{grid-column:1/-1;color:var(--muted);font-size:14px;margin:0}
 .area-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .area-card{
   padding:18px 10px;border-radius:12px;border:1px solid #e2e9ef;
@@ -202,18 +203,15 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
           <option>香美町</option>
           <option>新温泉町</option>
         </select>
-        <select class="field" id="sport">
+        <select class="field" id="sport" aria-label="競技">
           <option value="">すべての競技</option>
-          <option>陸上競技</option>
-          <option>サッカー</option>
-          <option>野球</option>
-          <option>バスケットボール</option>
-          <option>バレーボール</option>
-          <option>その他</option>
+        </select>
+        <select class="field" id="targetAge" aria-label="対象年齢">
+          <option value="">すべての対象年齢</option>
         </select>
         <button class="search-button" type="submit">検索する　⌕</button>
       </form>
-      <p class="search-note">地域や競技を選んで、クラブを探せます。</p>
+      <p class="search-note">地域・競技・対象年齢を選んで、クラブを探せます。</p>
       <div id="searchNotice" class="notice"></div>
     </div>
   </div>
@@ -226,13 +224,8 @@ footer{background:#09263e;color:#ddd;padding:35px 0;font-size:13px}
       <h2>競技から探す</h2>
       <p class="desc">興味のあるスポーツからクラブを見つけよう。</p>
     </div>
-    <div class="sports-grid">
-      <button class="sport-card" data-sport="陸上競技"><span class="sport-icon">🏃</span><span class="sport-name">陸上競技</span></button>
-      <button class="sport-card" data-sport="サッカー"><span class="sport-icon">⚽</span><span class="sport-name">サッカー</span></button>
-      <button class="sport-card" data-sport="野球"><span class="sport-icon">⚾</span><span class="sport-name">野球</span></button>
-      <button class="sport-card" data-sport="バスケットボール"><span class="sport-icon">🏀</span><span class="sport-name">バスケットボール</span></button>
-      <button class="sport-card" data-sport="バレーボール"><span class="sport-icon">🏐</span><span class="sport-name">バレーボール</span></button>
-      <button class="sport-card" data-sport="その他"><span class="sport-icon">🏸</span><span class="sport-name">その他</span></button>
+    <!-- 掲載クラブが1件以上ある競技だけをJavaScriptで表示する -->
+      <div class="sports-grid" id="sportsGrid">
     </div>
   </div>
 </section>
@@ -316,6 +309,119 @@ const notice = document.getElementById('searchNotice');
 const clubList = document.getElementById('clubList');
 let allClubs = [];
 
+// ===== 競技・対象年齢の分類（確定） =====
+// 将来のクラブ登録画面でもこの定数をそのまま使うこと（複数選択）。
+// 「その他」を選んだ場合は、登録画面で競技名の自由入力を必須にする。
+const SPORT_CATEGORIES = [
+  { name: 'サッカー', icon: '⚽' },
+  { name: 'フットサル', icon: '🥅' },
+  { name: '野球', icon: '⚾' },
+  { name: 'ソフトボール', icon: '🥎' },
+  { name: 'バスケットボール', icon: '🏀' },
+  { name: 'バレーボール', icon: '🏐' },
+  { name: 'ハンドボール', icon: '🤾' },
+  { name: 'ラグビー', icon: '🏉' },
+  { name: 'バドミントン', icon: '🏸' },
+  { name: 'テニス', icon: '🎾' },
+  { name: 'ソフトテニス', icon: '🎾' },
+  { name: '卓球', icon: '🏓' },
+  { name: '陸上競技', icon: '🏃' },
+  { name: '水泳', icon: '🏊' },
+  { name: '体操', icon: '🤸' },
+  { name: '新体操', icon: '🎀' },
+  { name: '柔道', icon: '🥋' },
+  { name: '剣道', icon: '🗡️' },
+  { name: '空手', icon: '🥋' },
+  { name: '弓道', icon: '🏹' },
+  { name: '相撲', icon: '🤼' },
+  { name: 'レスリング', icon: '🤼' },
+  { name: 'ダンス', icon: '💃' },
+  { name: 'ヨガ・ピラティス', icon: '🧘' },
+  { name: 'フィットネス・トレーニング', icon: '🏋️' },
+  { name: 'ゴルフ', icon: '⛳' },
+  { name: 'スキー・スノーボード', icon: '⛷️' },
+  { name: 'その他', icon: '✨' }
+];
+const TARGET_AGE_CATEGORIES = ['未就学児', '小学1〜3年生', '小学4〜6年生', '中学生', '高校生', '一般（18歳以上）', 'シニア（60歳以上目安）'];
+const SPORT_NAMES = SPORT_CATEGORIES.map(c => c.name);
+const OTHER_SPORT_NAME = 'その他';
+// 将来の登録画面など、他の画面からも参照できるように公開する。
+window.TAJIMA_SPORTS_LINK_CATEGORIES = {
+  sports: SPORT_NAMES,
+  targetAges: TARGET_AGE_CATEGORIES,
+  otherSportName: OTHER_SPORT_NAME,
+  otherSportRequiresFreeText: true
+};
+// 「その他」選択時は競技名の自由入力が必須。登録画面で使う検証。
+function validateSportSelection(sports, otherSportName) {
+  if ((sports || []).includes(OTHER_SPORT_NAME) && !String(otherSportName || '').trim()) {
+    return '「その他」を選んだ場合は、競技名を入力してください。';
+  }
+  return '';
+}
+const targetAgeSelect = document.getElementById('targetAge');
+const sportsGrid = document.getElementById('sportsGrid');
+function populateCategorySelects() {
+  SPORT_NAMES.forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    sportSelect.appendChild(option);
+  });
+  TARGET_AGE_CATEGORIES.forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    targetAgeSelect.appendChild(option);
+  });
+}
+populateCategorySelects();
+renderSportTiles();
+// 連続した対象年齢は「小学1〜3年生〜一般」のように読みやすく表示する。
+function formatTargetAges(ages) {
+  if (!Array.isArray(ages) || !ages.length) return '';
+  const ordered = TARGET_AGE_CATEGORIES.filter(name => ages.includes(name));
+  if (ordered.length !== ages.length) return ages.join('・');
+  const shorten = name => name.replace(/（.*）$/, '');
+  const firstIndex = TARGET_AGE_CATEGORIES.indexOf(ordered[0]);
+  const lastIndex = TARGET_AGE_CATEGORIES.indexOf(ordered[ordered.length - 1]);
+  if (ordered.length >= 3 && lastIndex - firstIndex === ordered.length - 1) {
+    return shorten(ordered[0]) + '〜' + shorten(ordered[ordered.length - 1]);
+  }
+  return ordered.join('・');
+}
+// トップの「競技から探す」には、掲載クラブが1件以上ある競技だけを表示する。
+function renderSportTiles() {
+  if (!sportsGrid) return;
+  sportsGrid.innerHTML = '';
+  const counts = {};
+  allClubs.forEach(c => (c.sports || []).forEach(s => { counts[s] = (counts[s] || 0) + 1; }));
+  const tiles = SPORT_CATEGORIES.filter(c => counts[c.name] > 0);
+  Object.keys(counts).filter(name => !SPORT_NAMES.includes(name)).forEach(name => tiles.push({ name: name, icon: '🏅' }));
+  if (!tiles.length) {
+    const empty = document.createElement('p');
+    empty.className = 'sports-empty';
+    empty.textContent = '掲載クラブ準備中です。';
+    sportsGrid.appendChild(empty);
+    return;
+  }
+  tiles.forEach(c => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sport-card';
+    button.dataset.sport = c.name;
+    const icon = document.createElement('span');
+    icon.className = 'sport-icon';
+    icon.textContent = c.icon;
+    const name = document.createElement('span');
+    name.className = 'sport-name';
+    name.textContent = c.name;
+    button.appendChild(icon);
+    button.appendChild(name);
+    sportsGrid.appendChild(button);
+  });
+}
+
 function feeText(v){ if(v===null||v===undefined||v==='') return ''; const s=String(v).trim(); if(s.includes('円')) return s; const n=Number(s.replace(/,/g,'')); return Number.isNaN(n) ? s : n.toLocaleString('ja-JP')+'円'; } function logoHtml(c, cls){ return c.logo_url ? '<img class="'+cls+'" src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+' ロゴ" loading="lazy">' : ''; } function photosHtml(c, media){ const hidden=c.hidden_fields||[]; if(hidden.includes('写真')||hidden.includes('掲載写真')) return ''; const photos=(media||[]).filter(m=>m.kind==='photo' && /^https?:\/\//.test(m.storage_path||'')); if(!photos.length) return ''; return '<h4>写真</h4><div class="club-photos">'+photos.map(m=>'<img class="club-photo" src="'+esc(m.storage_path)+'" alt="'+esc(c.name)+' 写真" loading="lazy">').join('')+'</div>'; } function esc(v){return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function cardVisualHtml(c){ if(c.card_photo_url && !(c.hidden_fields||[]).includes('写真')) return `<img class="club-visual" src="${esc(c.card_photo_url)}" alt="${esc(c.name)}の写真" loading="lazy">`; return `<div class="club-visual club-visual-placeholder">${esc((c.sports||[])[0] || 'スポーツ')}</div>`; }
@@ -328,7 +434,7 @@ function renderClubs(clubs){
     <article class="club-card" data-club-id="${esc(c.id)}" role="button" tabindex="0">${cardVisualHtml(c)}<div class="club-name-row">${logoHtml(c,'club-logo-small')}
       <h3>${esc(c.name)}</h3></div>
       <div class="club-tags">${(c.sports||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}${(c.areas||[]).map(x=>`<span class="club-tag">${esc(x)}</span>`).join('')}</div>
-      ${c.target_ages && c.target_ages.length ? `<p class="club-meta">対象：${esc(c.target_ages.join('・'))}</p>` : ''}
+      ${c.target_ages && c.target_ages.length ? `<p class="club-meta">対象：${esc(formatTargetAges(c.target_ages))}</p>` : ''}
       ${c.monthly_fee ? `<p class="club-meta">月会費：${esc(c.monthly_fee)}</p>` : ''}
       ${c.trial_available ? '<p class="club-meta">体験・見学：可</p>' : ''}
       ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ''}
@@ -351,7 +457,7 @@ async function showDetail(id){
   let media = []; try{ const mres = await fetch(`${SUPABASE_URL}/rest/v1/club_media?select=*&club_id=eq.${id}&kind=eq.photo&order=sort_order.asc`, {headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}}); if(mres.ok) media = await mres.json(); }catch(e){ console.error(e); }
     const rows = [ ['競技', (c.sports||[]).join('・')],
     ['地域', (c.areas||[]).join('・')],
-    ['対象', (c.target_ages||[]).join('・')],
+    ['対象', formatTargetAges(c.target_ages)],
     ['月会費', c.monthly_fee],
     ['入会金', feeText(c.admission_fee)], ['年会費', feeText(c.annual_fee)],
     ['体験・見学', c.trial_available ? '可' : c.trial_note],
@@ -396,9 +502,11 @@ function applySearch(scroll){
   const kw = keywordInput.value.trim();
   const area = areaSelect.value;
   const sport = sportSelect.value;
+  const targetAge = targetAgeSelect.value;
   const filtered = allClubs.filter(c => {
     if(area && !(c.areas||[]).includes(area)) return false;
-    if(sport && sport !== 'その他' && !(c.sports||[]).includes(sport)) return false;
+    if(sport && !(c.sports||[]).includes(sport)) return false;
+    if(targetAge && !(c.target_ages||[]).includes(targetAge)) return false;
     if(kw && !(c.name.includes(kw) || (c.sports||[]).some(x=>x.includes(kw)) || (c.description||'').includes(kw))) return false;
     return true;
   });
@@ -415,19 +523,27 @@ async function loadClubs(){
     });
     if(!res.ok) throw new Error(res.status);
     allClubs = await res.json(); try{ const mediaRes = await fetch(`${SUPABASE_URL}/rest/v1/club_media?select=club_id,storage_path,kind,sort_order&kind=eq.photo&order=sort_order.asc`, {headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}}); if(mediaRes.ok){ const media = await mediaRes.json(); const firstPhoto = {}; media.forEach(m => { if(m.storage_path && !firstPhoto[m.club_id]) firstPhoto[m.club_id] = m.storage_path; }); allClubs = allClubs.map(c => ({...c, card_photo_url: firstPhoto[c.id] || ''})); } }catch(e){ console.error(e); }
+    renderSportTiles();
     renderClubs(allClubs);
     const m = location.hash.match(/^#club\/(.+)$/);
     if(m) showDetail(m[1]);
   }catch(e){
     console.error(e);
+    renderSportTiles();
   }
 }
 
-document.querySelectorAll('[data-sport]').forEach(button => {
-  button.addEventListener('click', () => {
-    sportSelect.value = button.dataset.sport;
-    applySearch(true);
-  });
+sportsGrid.addEventListener('click', event => {
+  const button = event.target.closest('[data-sport]');
+  if(!button) return;
+  if(!Array.from(sportSelect.options).some(option => option.value === button.dataset.sport)){
+    const option = document.createElement('option');
+    option.value = button.dataset.sport;
+    option.textContent = button.dataset.sport;
+    sportSelect.appendChild(option);
+  }
+  sportSelect.value = button.dataset.sport;
+  applySearch(true);
 });
 
 document.querySelectorAll('[data-area]').forEach(button => {
