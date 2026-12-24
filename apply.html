@@ -19,9 +19,9 @@
 <div class="error" id="err" role="alert"></div><button class="submit" id="submit">掲載を申し込む</button>
 </form><section class="done" id="done"><h2>申込を受け付けました。承認後に公開されます</h2><p>内容を確認し、承認後にクラブ一覧へ掲載します。</p><p><a href="./">トップページへ戻る</a></p></section>
 </main><script>
-const SPORTS=['サッカー','フットサル','野球','ソフトボール','バスケットボール','バレーボール','テニス','ソフトテニス','卓球','バドミントン','陸上競技','水泳','柔道','剣道','空手','合気道','体操','新体操','ダンス','ラグビー','ゴルフ','スキー','スノーボード','スケート','ボート・カヌー','登山・クライミング','武道・格闘技','その他'];
+const SPORTS=['サッカー','フットサル','野球','ソフトボール','バスケットボール','バレーボール','ハンドボール','ラグビー','バドミントン','テニス','ソフトテニス','卓球','陸上競技','水泳','体操','新体操','柔道','剣道','空手','弓道','相撲','レスリング','ダンス','ヨガ・ピラティス','フィットネス・トレーニング','ゴルフ','スキー・スノーボード','その他'];
 const AREAS=['豊岡市','養父市','朝来市','香美町','新温泉町'];
-const AGES=['未就学児','小学生（低学年）','小学生（高学年）','中学生','高校生','18歳以上・一般','シニア'];
+const AGES=['未就学児','小学1〜3年生','小学4〜6年生','中学生','高校生','一般（18歳以上）','シニア（60歳以上目安）'];
 const $=s=>document.querySelector(s);
 function checks(id,name,items){$('#'+id).innerHTML=items.map(v=>`<label><input type="checkbox" name="${name}" value="${v}">${v}</label>`).join('')}
 checks('sports','sports',SPORTS);checks('areas','areas',AREAS);checks('ages','target_ages',AGES);
