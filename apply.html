@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>クラブ掲載申込｜但馬スポーツリンク</title><style>
+:root{--navy:#123d60;--dark:#0b2d49;--gold:#f4c95d;--bg:#f4f7fa;--ink:#243443;--muted:#647586}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.7}header{background:#fff;border-bottom:1px solid #e2e9ef;padding:16px 20px}header a{color:var(--navy);font-weight:800;text-decoration:none;font-size:20px}main{width:min(860px,calc(100% - 32px));margin:28px auto 60px}.hero{background:linear-gradient(105deg,var(--dark),var(--navy));color:#fff;border-radius:18px;padding:28px}h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px)}form,.done{background:#fff;border-radius:18px;padding:24px;margin-top:20px;box-shadow:0 10px 30px #123d6014}fieldset{border:0;border-top:1px solid #e2e9ef;margin:24px 0 0;padding:20px 0 0}legend{font-weight:800;color:var(--navy);font-size:18px;padding:0}label{display:block;font-weight:700;margin:16px 0 6px}.req{color:#b3261e;font-size:13px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e0;border-radius:10px;font:inherit;background:#fff}textarea{min-height:120px}.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.checks label{margin:0;font-weight:500;background:#f8fafc;border:1px solid #e2e9ef;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center}.checks input{width:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sched{background:#f8fafc;border:1px solid #e2e9ef;border-radius:12px;padding:14px;margin:12px 0}.note{color:var(--muted);font-size:14px}.private{background:#fff7df;border-radius:10px;padding:12px}button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 22px;cursor:pointer}.submit{width:100%;background:var(--gold);color:var(--dark);margin-top:28px;font-size:18px}.sub{background:#e8eff5;color:var(--navy)}.remove{background:#fdecea;color:#8c1d18;padding:8px 12px;margin-top:10px}.error{display:none;background:#fdecea;color:#8c1d18;border-radius:10px;padding:14px;margin-top:18px;white-space:pre-wrap}.done{display:none;text-align:center}.hp{position:absolute;left:-9999px}@media(max-width:640px){.grid{grid-template-columns:1fr}form,.done,.hero{padding:20px}}
+</style></head><body><header><a href="./">但馬スポーツリンク</a></header><main>
+<section class="hero"><h1>クラブ掲載申込</h1><p>申込後、管理者の承認を経て公開されます。写真の受付は現在行っていません。</p></section>
+<form id="f" novalidate>
+<label>クラブ名 <span class="req">必須</span><input name="name" maxlength="100" required></label>
+<fieldset><legend>競技（複数選択可）<span class="req">必須</span></legend><div class="checks" id="sports"></div><label id="otherWrap" hidden>その他の競技名 <span class="req">必須</span><input name="other_sport_name" maxlength="50"></label></fieldset>
+<fieldset><legend>活動地域（複数選択可）<span class="req">必須</span></legend><div class="checks" id="areas"></div></fieldset>
+<fieldset><legend>対象年齢（複数選択可）<span class="req">必須</span></legend><div class="checks" id="ages"></div></fieldset>
+<div class="grid"><label>男女区分<select name="gender"><option value="">選択してください</option><option>男女とも</option><option>男子のみ</option><option>女子のみ</option><option>その他</option></select></label></div>
+<label>紹介文<textarea name="description" maxlength="2000" placeholder="クラブの特色、活動内容など"></textarea></label>
+<fieldset><legend>練習スケジュール</legend><div id="schedules"></div><button type="button" class="sub" id="addSched">＋ スケジュールを追加</button></fieldset>
+<div class="grid"><label>月会費<input name="monthly_fee" maxlength="100" placeholder="例：3,000円"></label><label>入会金<input name="entrance_fee" maxlength="100" placeholder="例：1,000円／なし"></label><label>年会費<input name="annual_fee" maxlength="100" placeholder="例：5,000円／なし"></label></div>
+<div class="grid"><label>体験<select name="trial_available"><option value="false">不可・要相談</option><option value="true">可</option></select></label><label>見学<select name="observation_available"><option value="false">不可・要相談</option><option value="true">可</option></select></label></div>
+<label>問い合わせフォームURL<input name="contact_form_url" type="url" maxlength="500" placeholder="https://..."></label><p class="note">公開ページにはメールアドレスを表示しません。問い合わせ先はフォームURLをご利用ください。</p>
+<div class="grid"><label>ホームページURL（任意）<input name="website_url" type="url" maxlength="500"></label><label>SNS URL（任意）<input name="sns_url" type="url" maxlength="500"></label></div>
+<fieldset><legend>申込担当者（非公開）</legend><p class="private">担当者名と連絡用メールは管理者確認用で、公開ページには表示されません。</p><div class="grid"><label>担当者名 <span class="req">必須</span><input name="contact_name" maxlength="50" required></label><label>連絡用メール <span class="req">必須・非公開</span><input name="contact_email" type="email" maxlength="254" required></label></div></fieldset>
+<input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="error" id="err" role="alert"></div><button class="submit" id="submit">掲載を申し込む</button>
+</form><section class="done" id="done"><h2>申込を受け付けました。承認後に公開されます</h2><p>内容を確認し、承認後にクラブ一覧へ掲載します。</p><p><a href="./">トップページへ戻る</a></p></section>
+</main><script>
+const SPORTS=['サッカー','フットサル','野球','ソフトボール','バスケットボール','バレーボール','テニス','ソフトテニス','卓球','バドミントン','陸上競技','水泳','柔道','剣道','空手','合気道','体操','新体操','ダンス','ラグビー','ゴルフ','スキー','スノーボード','スケート','ボート・カヌー','登山・クライミング','武道・格闘技','その他'];
+const AREAS=['豊岡市','養父市','朝来市','香美町','新温泉町'];
+const AGES=['未就学児','小学生（低学年）','小学生（高学年）','中学生','高校生','18歳以上・一般','シニア'];
+const $=s=>document.querySelector(s);
+function checks(id,name,items){$('#'+id).innerHTML=items.map(v=>`<label><input type="checkbox" name="${name}" value="${v}">${v}</label>`).join('')}
+checks('sports','sports',SPORTS);checks('areas','areas',AREAS);checks('ages','target_ages',AGES);
+document.addEventListener('change',e=>{if(e.target.name==='sports')$('#otherWrap').hidden=!document.querySelector('input[name=sports][value="その他"]').checked});
+function addSched(){const d=document.createElement('div');d.className='sched';d.innerHTML=`<div class="grid"><label>曜日<select class="wd"><option value="">選択</option>${['日','月','火','水','木','金','土'].map((w,i)=>`<option value="${i}">${w}曜日</option>`).join('')}</select></label><label>場所<input class="place" maxlength="200"></label><label>開始時間<input class="st" type="time"></label><label>終了時間<input class="et" type="time"></label></div><label>備考<input class="note" maxlength="500"></label><button type="button" class="remove">この行を削除</button>`;d.querySelector('.remove').onclick=()=>d.remove();$('#schedules').append(d)}
+addSched();$('#addSched').onclick=addSched;
+const vals=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),err=$('#err');err.style.display='none';
+const p={name:fd.get('name').trim(),sports:vals('sports'),other_sport_name:fd.get('other_sport_name').trim(),areas:vals('areas'),target_ages:vals('target_ages'),gender:fd.get('gender'),description:fd.get('description').trim(),monthly_fee:fd.get('monthly_fee').trim(),entrance_fee:fd.get('entrance_fee').trim(),annual_fee:fd.get('annual_fee').trim(),trial_available:fd.get('trial_available')==='true',observation_available:fd.get('observation_available')==='true',contact_form_url:fd.get('contact_form_url').trim(),website_url:fd.get('website_url').trim(),sns_url:fd.get('sns_url').trim(),contact_name:fd.get('contact_name').trim(),contact_email:fd.get('contact_email').trim(),schedules:[]};
+for(const r of document.querySelectorAll('.sched')){const wd=r.querySelector('.wd').value,place=r.querySelector('.place').value.trim(),st=r.querySelector('.st').value,et=r.querySelector('.et').value,note=r.querySelector('.note').value.trim();if(wd!==''||place||st||et||note){if(wd==='')return show('練習スケジュールの曜日を選択してください');p.schedules.push({weekday:Number(wd),start_time:st||null,end_time:et||null,place,note})}}
+function show(m){err.textContent=m;err.style.display='block';err.scrollIntoView({behavior:'smooth',block:'center'})}
+if(fd.get('company'))return show('送信できませんでした');
+if(!p.name)return show('クラブ名を入力してください');
+if(!p.sports.length)return show('競技を1つ以上選択してください');
+if(p.sports.includes('その他')&&!p.other_sport_name)return show('その他の競技名を入力してください');
+if(!p.areas.length)return show('活動地域を1つ以上選択してください');
+if(!p.target_ages.length)return show('対象年齢を1つ以上選択してください');
+if(!p.contact_name)return show('担当者名を入力してください');
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.contact_email))return show('連絡用メールアドレスを正しく入力してください');
+for(const k of['contact_form_url','website_url','sns_url'])if(p[k]&&!/^https?:\/\/\S+$/.test(p[k]))return show('URLは https:// から入力してください');
+const btn=$('#submit');btn.disabled=true;btn.textContent='送信中…';
+try{const res=await fetch('https://wwfjqhlrvqcbzansrfnc.supabase.co/rest/v1/rpc/submit_club_application',{method:'POST',headers:{apikey:'sb_publishable__UHuxiDZ9kiaRFtjxnEtLg_XyXBzqan',Authorization:'Bearer sb_publishable__UHuxiDZ9kiaRFtjxnEtLg_XyXBzqan','Content-Type':'application/json'},body:JSON.stringify({payload:p})});
+if(!res.ok){let d={};try{d=await res.json()}catch(_){}throw new Error(d.message||'送信に失敗しました。時間をおいて再度お試しください')}
+$('#f').style.display='none';$('#done').style.display='block';scrollTo({top:0,behavior:'smooth'});
+}catch(ex){show(ex.message)}finally{btn.disabled=false;btn.textContent='掲載を申し込む'}});
+</script></body></html>
